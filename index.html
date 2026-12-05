@@ -1,1 +1,231 @@
 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#166534">
+<title>Manajemen Kandang Sapi</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f1;color:#17251b}
+header{background:#166534;color:white;padding:22px 16px}
+header h2{margin:0 0 6px}
+header p{margin:0;font-size:13px}
+main{padding:14px;max-width:650px;margin:auto}
+nav{display:flex;gap:7px;overflow:auto;margin-bottom:14px}
+nav button{white-space:nowrap}
+button{border:0;border-radius:9px;padding:11px 14px;background:#166534;color:white;font-weight:bold}
+button.secondary{background:#dce9df;color:#16552d}
+.card{background:white;border-radius:13px;padding:15px;margin-bottom:13px;box-shadow:0 2px 8px #0000000c}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#e5f3e8;padding:15px;border-radius:10px}
+.stat strong{display:block;font-size:25px;color:#166534;margin-top:7px}
+h3{margin-top:4px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5ce;border-radius:8px;margin:6px 0 12px;font-size:15px;background:white}
+label{font-size:13px;font-weight:bold}
+.item{padding:12px 0;border-bottom:1px solid #eee}
+.item:last-child{border:0}
+.small{font-size:12px;color:#64746a}
+.danger{background:#b91c1c}
+section{display:none}
+section.active{display:block}
+</style>
+</head>
+<body>
+<header>
+<h2>🐄 Manajemen Kandang</h2>
+<p>Aplikasi pencatatan peternakan sapi</p>
+</header>
+<main>
+<nav>
+<button onclick="show('home')">Dashboard</button>
+<button onclick="show('cows')">Data Sapi</button>
+<button onclick="show('events')">Reproduksi</button>
+<button onclick="show('health')">Kesehatan</button>
+<button onclick="show('finance')">Keuangan</button>
+</nav>
+
+<section id="home" class="active">
+<div class="card">
+<h3>Dashboard Kandang</h3>
+<div class="stats">
+<div class="stat">Jumlah sapi<strong id="total">0</strong></div>
+<div class="stat">Betina<strong id="female">0</strong></div>
+<div class="stat">Jantan<strong id="male">0</strong></div>
+<div class="stat">Catatan kegiatan<strong id="activities">0</strong></div>
+</div>
+</div>
+<div class="card">
+<h3>Selamat datang!</h3>
+<p>Catat perkembangan sapi, birahi, IB, kehamilan, kelahiran, kesehatan dan keuangan kandang Anda.</p>
+<p class="small">Data disimpan di perangkat ini.</p>
+</div>
+</section>
+
+<section id="cows">
+<div class="card">
+<h3>Tambah Data Sapi</h3>
+<label>Nama / Nomor sapi</label>
+<input id="cowname" placeholder="Contoh: Sapi 001">
+<label>Jenis kelamin</label>
+<select id="gender"><option value="Betina">Betina</option><option value="Jantan">Jantan</option></select>
+<label>Jenis usaha</label>
+<select id="purpose"><option>Pembibitan</option><option>Penggemukan</option></select>
+<label>Tanggal lahir</label>
+<input id="birth" type="date">
+<label>Berat badan (kg)</label>
+<input id="weight" type="number" placeholder="Contoh: 300">
+<label>Tanggal masuk kandang</label>
+<input id="entry" type="date">
+<button onclick="addCow()">Simpan Data Sapi</button>
+</div>
+<div class="card">
+<h3>Daftar Sapi</h3>
+<div id="cowlist">Belum ada data sapi.</div>
+</div>
+</section>
+
+<section id="events">
+<div class="card">
+<h3>Catatan Reproduksi</h3>
+<label>Pilih sapi</label>
+<select id="eventcow"></select>
+<label>Jenis kegiatan</label>
+<select id="eventtype">
+<option>Birahi</option><option>Inseminasi Buatan (IB)</option>
+<option>Pemeriksaan Kebuntingan</option><option>Kehamilan</option>
+<option>Melahirkan</option><option>Perawatan Pedet</option>
+</select>
+<label>Tanggal kegiatan</label>
+<input id="eventdate" type="date">
+<label>Catatan / Keterangan</label>
+<textarea id="eventnote" placeholder="Contoh: Tanda birahi terlihat jelas"></textarea>
+<button onclick="addEvent()">Simpan Kegiatan</button>
+</div>
+<div class="card">
+<h3>Riwayat Reproduksi</h3>
+<div id="eventlist">Belum ada catatan.</div>
+</div>
+</section>
+
+<section id="health">
+<div class="card">
+<h3>Kesehatan dan Pakan</h3>
+<label>Pilih sapi</label>
+<select id="healthcow"></select>
+<label>Jenis catatan</label>
+<select id="healthtype">
+<option>Pemberian vitamin</option><option>Obat cacing</option>
+<option>Vaksinasi</option><option>Pemeriksaan kesehatan</option>
+<option>Pemberian pakan</option><option>Berat badan</option>
+</select>
+<label>Tanggal</label>
+<input id="healthdate" type="date">
+<label>Keterangan</label>
+<textarea id="healthnote" placeholder="Tuliskan kegiatan atau kondisi sapi"></textarea>
+<button onclick="addHealth()">Simpan Catatan</button>
+</div>
+<div class="card">
+<h3>Riwayat Kesehatan dan Pakan</h3>
+<div id="healthlist">Belum ada catatan.</div>
+</div>
+</section>
+
+<section id="finance">
+<div class="card">
+<h3>Keuangan Kandang</h3>
+<label>Jenis transaksi</label>
+<select id="financetype"><option>Pengeluaran</option><option>Pemasukan</option></select>
+<label>Tanggal</label>
+<input id="findate" type="date">
+<label>Keterangan</label>
+<input id="finanote" placeholder="Contoh: Pembelian rumput">
+<label>Jumlah (Rp)</label>
+<input id="amount" type="number" placeholder="Contoh: 50000">
+<button onclick="addFinance()">Simpan Transaksi</button>
+</div>
+<div class="card">
+<h3>Ringkasan Keuangan</h3>
+<p>Pemasukan: <b id="income">Rp0</b></p>
+<p>Pengeluaran: <b id="expense">Rp0</b></p>
+<p>Saldo: <b id="balance">Rp0</b></p>
+</div>
+<div class="card">
+<h3>Riwayat Transaksi</h3>
+<div id="financelist">Belum ada transaksi.</div>
+</div>
+</section>
+
+<div class="card">
+<button class="secondary" onclick="backup()">Unduh Cadangan Data</button>
+<p class="small">Simpan cadangan secara berkala agar data tidak hilang jika perangkat berganti.</p>
+</div>
+</main>
+<script>
+const load=k=>JSON.parse(localStorage.getItem(k)||"[]");
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let cows=load("cows"),events=load("events"),health=load("health"),finance=load("finance");
+function show(id){
+document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+render();
+}
+function addCow(){
+let name=cowname.value.trim();
+if(!name)return alert("Isi nama atau nomor sapi");
+cows.push({id:Date.now(),name,gender:gender.value,purpose:purpose.value,birth:birth.value,weight:weight.value,entry:entry.value});
+save("cows",cows);cowname.value="";weight.value="";render();alert("Data sapi berhasil disimpan");
+}
+function addEvent(){
+if(!eventcow.value)return alert("Tambahkan data sapi terlebih dahulu");
+events.push({cow:eventcow.value,type:eventtype.value,date:eventdate.value,note:eventnote.value});
+save("events",events);eventnote.value="";render();alert("Catatan berhasil disimpan");
+}
+function addHealth(){
+if(!healthcow.value)return alert("Tambahkan data sapi terlebih dahulu");
+health.push({cow:healthcow.value,type:healthtype.value,date:healthdate.value,note:healthnote.value});
+save("health",health);healthnote.value="";render();alert("Catatan berhasil disimpan");
+}
+function addFinance(){
+if(!amount.value||Number(amount.value)<=0)return alert("Masukkan jumlah transaksi");
+finance.push({type:financetype.value,date:findate.value,note:finanote.value,amount:Number(amount.value)});
+save("finance",finance);amount.value="";finanote.value="";render();alert("Transaksi berhasil disimpan");
+}
+function rupiah(n){return "Rp"+Number(n).toLocaleString("id-ID")}
+function removeItem(key,index){
+if(!confirm("Yakin ingin menghapus catatan ini?"))return;
+let a=load(key);a.splice(index,1);save(key,a);
+cows=load("cows");events=load("events");health=load("health");finance=load("finance");render();
+}
+function render(){
+total.textContent=cows.length;
+female.textContent=cows.filter(c=>c.gender==="Betina").length;
+male.textContent=cows.filter(c=>c.gender==="Jantan").length;
+activities.textContent=events.length+health.length;
+cowlist.innerHTML=cows.length?cows.map((c,i)=>`<div class="item"><b>${esc(c.name)}</b><br>${esc(c.gender)} • ${esc(c.purpose)}<br>Berat: ${esc(c.weight||"-")} kg<br><span class="small">Lahir: ${esc(c.birth||"-")}</span><br><button class="danger" onclick="removeItem('cows',${i})">Hapus</button></div>`).join(""):"Belum ada data sapi.";
+["eventcow","healthcow"].forEach(id=>{
+let el=document.getElementById(id),old=el.value;
+el.innerHTML='<option value="">Pilih sapi</option>'+cows.map(c=>`<option>${esc(c.name)}</option>`).join("");
+el.value=old;
+});
+eventlist.innerHTML=events.length?[...events].reverse().map((e)=>`<div class="item"><b>${esc(e.type)}</b> - ${esc(e.cow)}<br>${esc(e.date)}<br>${esc(e.note)}</div>`).join(""):"Belum ada catatan.";
+healthlist.innerHTML=health.length?[...health].reverse().map(e=>`<div class="item"><b>${esc(e.type)}</b> - ${esc(e.cow)}<br>${esc(e.date)}<br>${esc(e.note)}</div>`).join(""):"Belum ada catatan.";
+let inc=finance.filter(x=>x.type==="Pemasukan").reduce((a,b)=>a+b.amount,0);
+let out=finance.filter(x=>x.type==="Pengeluaran").reduce((a,b)=>a+b.amount,0);
+income.textContent=rupiah(inc);expense.textContent=rupiah(out);balance.textContent=rupiah(inc-out);
+financelist.innerHTML=finance.length?[...finance].reverse().map(e=>`<div class="item">${esc(e.type)}: <b>${rupiah(e.amount)}</b><br>${esc(e.date)} - ${esc(e.note)}</div>`).join(""):"Belum ada transaksi.";
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function backup(){
+let data={cows,events,health,finance};
+let a=document.createElement("a");
+a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+a.download="cadangan-kandang-sapi.json";a.click();
+URL.revokeObjectURL(a.href);
+}
+render();
+</script>
+</body>
+</html>
+
